@@ -96,7 +96,7 @@
                         @csrf
 
                         <button type="submit"
-                                class="olten-plan-btn @unless($isFeatured) is-ghost @endunless">
+                                class="olten-plan-btn @unless($isFeatured) is-ghost @endunless"  data-auth-required>
                             Choisir {{ $subscription->name }}
                         </button>
                     </form>

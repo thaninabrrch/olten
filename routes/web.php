@@ -121,17 +121,18 @@ Route::get('/categories/{slug}', [HomeController::class, 'show'])->name('categor
 
 Route::get('/compte-en-attente', function () { return view('auth.pending-approval');})->name('account.pending');
 Route::get('/verify-email', function () { return view('auth.verify-email');})->name('account.verify');
+Route::get('/abonnements', [SubscriptionController::class, 'index'])->name('subscriptions.index');
 
 Route::middleware('auth')->group(function () {
     Route::post('/contact/owner', [ContactController::class, 'ownerMessage'])->name('contact.owner');
     Route::post('/ads/{ad}/favorite', [FavoriteController::class, 'toggle'])->name('ads.favorite');
     Route::post('/products/{product}/favorite', [FavoriteController::class, 'toggleProduct'])->name('products.favorite');
     Route::get('/favoris', [FavoriteController::class, 'index'])->name('favoris');
-    Route::get('/abonnements', [SubscriptionController::class, 'index'])->name('subscriptions.index');
     Route::post('/abonnements/{slug}/choisir', [SubscriptionController::class, 'select'])->name('subscriptions.select');
     Route::get('/abonnements/{subscription}/paiement', [SubscriptionController::class, 'payment'])->name('subscriptions.payment');
     Route::get('/abonnements/paiement/success', [SubscriptionController::class, 'success'])->name('subscriptions.success');
     Route::get('/abonnements/paiement/cancel', [SubscriptionController::class, 'cancel'])->name('subscriptions.cancel');
+    Route::get('/mes-abonnements', [SubscriptionController::class, 'mySubscriptions'])->name('subscriptions.my');
 
     // Cloche du header : notifications du membre (alertes trajet, horaires modifiés...)
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');

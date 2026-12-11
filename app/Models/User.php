@@ -163,6 +163,10 @@ class User extends Authenticatable implements LaratrustUser, MustVerifyEmail
         return $this->belongsTo(Subscription::class);
     }
 
+    public function subscriptionsHistory()
+    {
+        return $this->hasMany(UserSubscription::class);
+    }
     public function hasPremiumSubscription(): bool
     {
         return $this->subscription?->slug === 'premium';

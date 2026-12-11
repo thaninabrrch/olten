@@ -47,13 +47,23 @@
         <!-- Boutons d'action -->
         <div class="hero-actions">
             <a href="{{ route('ads.create') }}" class="hero-btn hero-btn-primary" data-auth-required>
-           
                 <span>Déposer une annonce</span>
             </a>
             <a href="{{ route('services.index') }}" class="hero-btn hero-btn-ghost">
-             
                 <span>Explorer nos services</span>
             </a>
+            @if(auth()->check()
+                && auth()->user()->subscription_id
+                && auth()->user()->subscription_expired_at
+                && now()->lt(auth()->user()->subscription_expired_at))
+                <a href="{{ route('subscriptions.my') }}" class="hero-btn hero-btn-primary">
+                    Consulter mes abonnements
+                </a>
+            @else
+                <a href="{{ route('subscriptions.index') }}" class="hero-btn hero-btn-primary">
+                    <span>Choisir un abonnement</span>
+                </a>
+            @endif
         </div>
 
     </div>

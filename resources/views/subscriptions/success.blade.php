@@ -19,7 +19,7 @@
             Merci pour votre abonnement à Olten.
         </p>
 
-        <a href="{{ route('dashboard') }}"
+        <a href="{{ route('subscriptions.my') }}"
            class="btn btn-olten px-5 py-3">
             Accéder à mon compte
         </a>

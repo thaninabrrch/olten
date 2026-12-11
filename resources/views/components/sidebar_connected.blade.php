@@ -30,6 +30,7 @@
         // Annonces expirees, produits epuises ou hors ligne, trajets passes :
         // les archives couvrent plusieurs sections, elles n'en rejoignent aucune.
         ['Archives',        'fa-box-archive',  route('archives'),    request()->routeIs('archives')],
+        ['Mes abonnements',        'fa-crown',  route('subscriptions.my'),    request()->routeIs('subscriptions.my')],
     ];
 
     /* Sections repliables. Chaque entree : [libelle, icone, url, actif, verrouille] */
