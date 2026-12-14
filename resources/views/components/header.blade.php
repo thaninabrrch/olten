@@ -201,8 +201,25 @@
             </ul>
 
             <div class="sidebar-cta">
-                <a href="{{ route('ads.create') }}" class="sidebar-cta-btn" data-auth-required>Déposer une annonce</a>
+                <a href="{{ route('ads.create') }}" class="sidebar-cta-btn" data-auth-required>
+                    <i class="fa-solid fa-plus"></i> Déposer une annonce
+                </a>
                 <span class="sidebar-cta-note">Gratuit et sans engagement</span>
+
+                {{-- Meme renvoi vers les abonnements que sous les boutons de l'accueil --}}
+                @php
+                    $abonne = auth()->check()
+                        && auth()->user()->subscription_id
+                        && auth()->user()->subscription_expired_at
+                        && now()->lt(auth()->user()->subscription_expired_at);
+                @endphp
+                <a href="{{ $abonne ? route('subscriptions.my') : route('subscriptions.index') }}" class="sidebar-pro">
+                    <span class="sidebar-pro-icon"><i class="fa-solid fa-briefcase"></i></span>
+                    <span class="sidebar-pro-text">
+                        <small>{{ $abonne ? 'Vous avez un abonnement actif' : 'Vous êtes un professionnel ?' }}</small>
+                        <strong>{{ $abonne ? 'Mes abonnements' : 'Voir les abonnements' }} <i class="fa-solid fa-arrow-right"></i></strong>
+                    </span>
+                </a>
             </div>
 
             <div class="sidebar-footer">

@@ -9,7 +9,7 @@
 
         <span class="hero-badge">
             <i class="fas fa-bolt"></i>
-             On loue tout entre nous • Le réflexe collaboratif de proximité.
+            <span>On loue tout entre nous<span class="hero-badge-more"> • Le réflexe collaboratif de proximité.</span></span>
         </span>
 
         <h1>
@@ -25,45 +25,64 @@
         </p>
 
         <!-- Stats -->
+        {{-- Chiffres cles : bandeau sur ordinateur. Sur mobile il laisse la
+             place a la bande defilante sous les boutons (hero-ticker). --}}
+        @php
+            $heroStats = [
+                ['fa-solid fa-bullhorn',      '+45 000', 'Annonces actives'],
+                ['fa-solid fa-shield-halved', '100%',    'Vérifié & sécurisé'],
+                ['fa-solid fa-euro-sign',     '0€',      'Frais cachés'],
+                ['fa-solid fa-headset',       '24/7',    'Support client'],
+            ];
+        @endphp
         <div class="hero-stats">
-            <div class="hero-stat">
-                <span class="hero-stat-value">+45 000</span>
-                <span class="hero-stat-label">Annonces actives</span>
-            </div>
-            <div class="hero-stat">
-                <span class="hero-stat-value">100%</span>
-                <span class="hero-stat-label">Vérifié &amp; sécurisé</span>
-            </div>
-            <div class="hero-stat">
-                <span class="hero-stat-value">0€</span>
-                <span class="hero-stat-label">Frais cachés</span>
-            </div>
-            <div class="hero-stat">
-                <span class="hero-stat-value">24/7</span>
-                <span class="hero-stat-label">Support client</span>
-            </div>
+            @foreach ($heroStats as [$icon, $value, $label])
+                <div class="hero-stat">
+                    <span class="hero-stat-value">{{ $value }}</span>
+                    <span class="hero-stat-label">{{ $label }}</span>
+                </div>
+            @endforeach
         </div>
 
         <!-- Boutons d'action -->
         <div class="hero-actions">
             <a href="{{ route('ads.create') }}" class="hero-btn hero-btn-primary" data-auth-required>
+                <i class="fa-solid fa-plus"></i>
                 <span>Déposer une annonce</span>
             </a>
             <a href="{{ route('services.index') }}" class="hero-btn hero-btn-ghost">
                 <span>Explorer nos services</span>
             </a>
+        </div>
+
+        {{-- Abonnements : un lien discret sous les deux actions principales,
+             plutot qu'un troisieme bouton qui leur faisait concurrence --}}
+        <p class="hero-pro">
             @if(auth()->check()
                 && auth()->user()->subscription_id
                 && auth()->user()->subscription_expired_at
                 && now()->lt(auth()->user()->subscription_expired_at))
-                <a href="{{ route('subscriptions.my') }}" class="hero-btn hero-btn-primary">
-                    Consulter mes abonnements
-                </a>
+                Vous avez un abonnement actif.
+                <a href="{{ route('subscriptions.my') }}">Consulter mes abonnements <i class="fa-solid fa-arrow-right"></i></a>
             @else
-                <a href="{{ route('subscriptions.index') }}" class="hero-btn hero-btn-primary">
-                    <span>Choisir un abonnement</span>
-                </a>
+                Vous êtes un professionnel ?
+                <a href="{{ route('subscriptions.index') }}">Voir les abonnements <i class="fa-solid fa-arrow-right"></i></a>
             @endif
+        </p>
+
+        {{-- Bande defilante (mobile) : les memes chiffres, en boucle. La liste
+             est ecrite deux fois pour que la boucle ne montre pas de trou ;
+             la copie est cachee aux lecteurs d'ecran. --}}
+        <div class="hero-ticker">
+            <div class="hero-ticker-track">
+                @foreach ([false, true] as $copie)
+                    <ul class="hero-ticker-list" @if($copie) aria-hidden="true" @endif>
+                        @foreach ($heroStats as [$icon, $value, $label])
+                            <li><i class="{{ $icon }}"></i> <strong>{{ $value }}</strong> {{ mb_strtolower($label) }}</li>
+                        @endforeach
+                    </ul>
+                @endforeach
+            </div>
         </div>
 
     </div>
