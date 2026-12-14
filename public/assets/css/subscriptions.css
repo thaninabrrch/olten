@@ -317,3 +317,106 @@
     .olten-plan-head { min-height: 0; }
     .olten-plans-trust { flex-direction: column; align-items: center; gap: 10px; }
 }
+
+/* --------------------------------------------------------------------------
+   Habillage par formule : icone, liseré et couleur propres a chaque offre
+   (meme code couleur que « Mes abonnements »). VIP en carte sombre et or,
+   pour marquer l'offre la plus complete.
+   -------------------------------------------------------------------------- */
+.olten-plan {
+    --tone: #2563eb;
+    --tone-soft: #e8effd;
+    overflow: visible;
+}
+
+.olten-plan.is-free     { --tone: #64748b; --tone-soft: #eef1f5; }
+.olten-plan.is-standard { --tone: #ff3c00; --tone-soft: #fff0e9; }
+.olten-plan.is-premium  { --tone: #7c3aed; --tone-soft: #f1ebfe; }
+.olten-plan.is-vip      { --tone: #d4a017; --tone-soft: rgba(212, 160, 23, .16); }
+
+/* Liseré de couleur en haut de chaque carte */
+.olten-plan::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 22px;
+    right: 22px;
+    height: 3px;
+    border-radius: 0 0 4px 4px;
+    background: var(--tone);
+}
+
+.olten-plan.is-featured::after { display: none; }
+
+.olten-plan-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 16px;
+    border-radius: 14px;
+    background: var(--tone-soft);
+    color: var(--tone);
+    font-size: 19px;
+}
+
+.olten-plan.is-premium .olten-plan-btn.is-ghost {
+    border-color: var(--tone);
+    color: var(--tone);
+}
+
+.olten-plan.is-premium .olten-plan-btn.is-ghost:hover {
+    background: var(--tone);
+    color: #fff;
+    box-shadow: 0 10px 22px rgba(124, 58, 237, .24);
+}
+
+/* ---- VIP : carte sombre, accents or ---- */
+.olten-plan.is-vip {
+    border-color: #2a2418;
+    background:
+        radial-gradient(260px 160px at 100% 0%, rgba(212, 160, 23, .22), transparent 70%),
+        linear-gradient(160deg, #1d1a14 0%, #111 100%);
+    color: #f5efe3;
+    box-shadow: 0 18px 40px rgba(17, 17, 17, .22);
+}
+
+.olten-plan.is-vip:hover { box-shadow: 0 24px 48px rgba(17, 17, 17, .3); }
+
+.olten-plan.is-vip .olten-plan-name,
+.olten-plan.is-vip .olten-plan-amount { color: #fff; }
+
+.olten-plan.is-vip .olten-plan-desc,
+.olten-plan.is-vip .olten-plan-period { color: rgba(245, 239, 227, .65); }
+
+.olten-plan.is-vip .olten-plan-price { border-color: rgba(255, 255, 255, .12); }
+
+.olten-plan.is-vip .olten-plan-icon {
+    background: linear-gradient(135deg, #f6d365, #d4a017);
+    color: #1d1a14;
+    box-shadow: 0 8px 20px rgba(212, 160, 23, .35);
+}
+
+.olten-plan-flag.is-vip {
+    background: linear-gradient(135deg, #f6d365, #d4a017);
+    color: #1d1a14;
+    box-shadow: 0 6px 16px rgba(212, 160, 23, .35);
+}
+
+.olten-plan.is-vip .olten-plan-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-color: #d4a017;
+    background: linear-gradient(135deg, #f6d365, #d4a017);
+    color: #1d1a14;
+}
+
+.olten-plan.is-vip .olten-plan-btn:hover {
+    filter: brightness(1.06);
+    box-shadow: 0 10px 24px rgba(212, 160, 23, .35);
+}
+
+.olten-plan.is-vip .olten-plan-btn:focus-visible { box-shadow: 0 0 0 3px rgba(212, 160, 23, .45); }

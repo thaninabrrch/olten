@@ -1,18 +1,35 @@
-
 @extends('layouts.connected')
 
 @section('title', 'Mes abonnements - Olten')
 
-@section('content')
-
 @php
+    /*
+     | Mes abonnements : formules actives ou expirees du membre.
+     | Donnees fournies par SubscriptionController::mySubscriptions
+     | ($subscriptions pagine, $status, $counts) ; la vue ne fait que les
+     | mettre en forme. Styles propres (prefixe msub-) :
+     | assets/css/my-subscriptions.css.
+     */
     $tabs = [
-        'active' => 'Actifs',
-        'expired' => 'Expirés',
+        'active'  => ['Actifs',  'fa-solid fa-circle-check'],
+        'expired' => ['Expirés', 'fa-solid fa-clock-rotate-left'],
+    ];
+
+    // Habillage de chaque formule, repere par son slug
+    $plans = [
+        'free'     => ['is-free',     'fa-solid fa-seedling'],
+        'standard' => ['is-standard', 'fa-solid fa-star'],
+        'premium'  => ['is-premium',  'fa-solid fa-gem'],
+        'vip'      => ['is-vip',      'fa-solid fa-crown'],
     ];
 @endphp
 
-<div class="sp-page">
+@push('styles')
+<link rel="stylesheet" href="{{ asset('assets/css/my-subscriptions.css') }}?v={{ @filemtime(public_path('assets/css/my-subscriptions.css')) ?: 1 }}">
+@endpush
+
+@section('content')
+<div class="sp-page msub">
 
     {{-- Fil d'ariane --}}
     <nav class="sp-crumbs" aria-label="Fil d'ariane">
@@ -21,200 +38,167 @@
         <span class="is-current">Mes abonnements</span>
     </nav>
 
-    {{-- En-tête --}}
+    {{-- En-tete --}}
     <header class="sp-head">
         <div>
             <h1 class="sp-title">Mes abonnements</h1>
             <p class="sp-subtitle">
-                Consultez et gérez vos abonnements Olten.
+                Vos formules, leur période de validité, et le renouvellement en un clic.
             </p>
         </div>
 
-        <a href="{{ route('subscriptions.index') }}" class="sp-act is-edit">
+        <a href="{{ route('subscriptions.index') }}" class="sp-btn-primary">
             <i class="fa-solid fa-plus"></i>
             Choisir un nouvel abonnement
         </a>
     </header>
 
-    {{-- Information --}}
-    <div class="sp-note">
-        <i class="fa-solid fa-circle-info"></i>
-        Retrouvez ici tous vos abonnements, leur statut et leurs dates
-        de validité. Vous pouvez renouveler un abonnement expiré à tout moment.
-    </div>
-
-    {{-- Panneau --}}
+    {{-- Panneau : meme modele que les autres listes de l'espace (Mes annonces...) --}}
     <section class="sp-panel">
 
-        {{-- Barre supérieure --}}
         <div class="sp-toolbar">
             <div>
                 <h2 class="sp-toolbar-title">
                     {{ $status === 'active' ? 'Mes abonnements actifs' : 'Mes abonnements expirés' }}
                 </h2>
-
                 <span class="sp-count">
-                    {{ $subscriptions->total() }}
-                    abonnement{{ $subscriptions->total() > 1 ? 's' : '' }}
+                    {{ $subscriptions->total() }} abonnement{{ $subscriptions->total() > 1 ? 's' : '' }}
                 </span>
             </div>
         </div>
 
-        {{-- Onglets --}}
         <div class="sp-tabs">
-
-            @foreach($tabs as $value => $label)
-
+            @foreach ($tabs as $value => [$label, $icon])
                 <a href="{{ route('subscriptions.my', ['status' => $value]) }}"
-                   class="sp-tab {{ $status === $value ? 'is-active' : '' }}">
-
+                   class="sp-tab {{ $status === $value ? 'is-active' : '' }}"
+                   @if ($status === $value) aria-current="page" @endif>
                     {{ $label }}
-
-                    <span class="sp-tab-count">
-                        {{ $counts[$value] }}
-                    </span>
-
+                    <span class="sp-tab-count">{{ $counts[$value] }}</span>
                 </a>
-
             @endforeach
-
         </div>
 
-        {{-- Liste des abonnements --}}
-        @if($subscriptions->count())
+        <div class="msub-body">
+    @if ($subscriptions->count())
 
-            <div class="sp-subscriptions-grid">
+        <div class="msub-grid">
+            @foreach ($subscriptions as $item)
+                @php $plan = $item->subscription; @endphp
 
-                @foreach($subscriptions as $item)
+                @continue(! $plan)
 
-                    @php
-                        $plan = $item->subscription;
-                    @endphp
+                @php
+                    [$tone, $icon] = $plans[$plan->slug] ?? ['is-standard', 'fa-solid fa-id-card'];
+                    $active  = $status === 'active';
 
-                    @if($plan)
+                    // Avancement de la periode : jours ecoules sur la duree totale
+                    $total   = max(1, $item->starts_at->diffInDays($item->expires_at));
+                    $left    = $active ? (int) ceil(now()->diffInDays($item->expires_at, false)) : 0;
+                    $percent = $active ? min(100, max(4, round(100 * ($total - $left) / $total))) : 100;
+                    $soon    = $active && $left <= 7;
+                @endphp
 
-                        <article class="sp-subscription-item">
+                <article class="msub-card {{ $tone }} {{ $active ? '' : 'is-expired' }}">
 
-                            {{-- En-tête de la carte --}}
-                            <div class="sp-subscription-item-head">
+                    <div class="msub-card-top">
+                        <span class="msub-plan-icon"><i class="{{ $icon }}"></i></span>
 
-                                <div class="sp-subscription-plan-icon">
-                                    <i class="fa-solid fa-id-card"></i>
-                                </div>
+                        <span class="msub-status {{ $active ? ($soon ? 'is-soon' : 'is-on') : 'is-off' }}">
+                            @if (! $active)
+                                <i class="fa-solid fa-clock-rotate-left"></i> Expiré
+                            @elseif ($soon)
+                                <i class="fa-solid fa-hourglass-half"></i> Expire bientôt
+                            @else
+                                <i class="fa-solid fa-circle-check"></i> Actif
+                            @endif
+                        </span>
+                    </div>
 
-                                <span class="sp-tag {{ $status === 'active' ? 'is-success' : 'is-danger' }}">
+                    <h3 class="msub-name">{{ $plan->name }}</h3>
 
-                                    @if($status === 'active')
-                                        <i class="fa-solid fa-circle-check"></i>
-                                        Actif
-                                    @else
-                                        <i class="fa-solid fa-clock"></i>
-                                        Expiré
-                                    @endif
+                    <div class="msub-price">
+                        {{ number_format($plan->price, 2, ',', ' ') }} €
+                        <small>/ mois</small>
+                    </div>
 
-                                </span>
-
-                            </div>
-
-                            {{-- Formule --}}
-                            <div class="sp-subscription-plan">
-
-                                <h3>{{ $plan->name }}</h3>
-
-                                <div class="sp-subscription-amount">
-                                    {{ number_format($plan->price, 2, ',', ' ') }} €
-                                    <small>/ mois</small>
-                                </div>
-
-                            </div>
-
-                            {{-- Informations --}}
-                            <div class="sp-subscription-info">
-
-                                <div>
-                                    <span>Date de début</span>
-                                    <strong>{{ $item->starts_at->format('d/m/Y') }}</strong>
-                                </div>
-
-                                <div>
-                                    <span>Date d'expiration</span>
-                                    <strong>{{ $item->expires_at->format('d/m/Y') }}</strong>
-                                </div>
-
-                            </div>
-
-                            {{-- Actions --}}
-                            <div class="sp-subscription-item-footer">
-
-                                @if($status === 'expired')
-
-                                    <form action="{{ route('subscriptions.select', $plan->slug) }}"
-                                          method="POST">
-
-                                        @csrf
-
-                                        <button type="submit" class="sp-act is-edit">
-                                            <i class="fa-solid fa-rotate-right"></i>
-                                            Renouveler mon abonnement
-                                        </button>
-
-                                    </form>
-
+                    {{-- Periode de validite --}}
+                    <div class="msub-period">
+                        <div class="msub-period-head">
+                            <span>
+                                @if ($active)
+                                    {{ $left > 1 ? 'Encore ' . $left . ' jours' : ($left === 1 ? 'Dernier jour demain' : 'Dernier jour') }}
                                 @else
-
-                                    <span class="sp-subscription-valid">
-                                        <i class="fa-solid fa-shield-check"></i>
-                                        Votre formule est valide
-                                    </span>
-
+                                    Terminé depuis le {{ $item->expires_at->translatedFormat('d M Y') }}
                                 @endif
+                            </span>
+                            @if ($active)
+                                <span>{{ $percent }} %</span>
+                            @endif
+                        </div>
 
+                        <div class="msub-progress" role="progressbar"
+                             aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $percent }}"
+                             aria-label="Période écoulée">
+                            <span style="width: {{ $percent }}%"></span>
+                        </div>
+
+                        <dl class="msub-dates">
+                            <div>
+                                <dt><i class="fa-regular fa-calendar"></i> Début</dt>
+                                <dd>{{ $item->starts_at->translatedFormat('d M Y') }}</dd>
                             </div>
+                            <div>
+                                <dt><i class="fa-regular fa-calendar-xmark"></i> {{ $active ? 'Expire le' : 'Expiré le' }}</dt>
+                                <dd>{{ $item->expires_at->translatedFormat('d M Y') }}</dd>
+                            </div>
+                        </dl>
+                    </div>
 
-                        </article>
+                    <div class="msub-card-foot">
+                        @if ($active)
+                            <span class="msub-valid">
+                                <i class="fa-solid fa-shield-halved"></i>
+                                Votre formule est valide
+                            </span>
+                        @else
+                            <form action="{{ route('subscriptions.select', $plan->slug) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="msub-renew">
+                                    <i class="fa-solid fa-rotate-right"></i>
+                                    Renouveler cette formule
+                                </button>
+                            </form>
+                        @endif
+                    </div>
+                </article>
+            @endforeach
+        </div>
 
-                    @endif
-
-                @endforeach
-
+        @if ($subscriptions->hasPages())
+            <div class="sp-pagination msub-pagination">
+                {{ $subscriptions->links() }}
             </div>
-
-            {{-- Pagination --}}
-            @if($subscriptions->hasPages())
-
-                <div class="sp-pagination">
-                    {{ $subscriptions->links() }}
-                </div>
-
-            @endif
-
-        @else
-
-            {{-- Aucun résultat --}}
-            <div class="sp-empty">
-
-                @if($status === 'active')
-
-                    <x-empty-state
-                        title="Aucun abonnement actif"
-                        text="Vous n'avez actuellement aucun abonnement actif. Découvrez nos formules pour profiter des services Olten."
-                        :action-url="route('subscriptions.index')"
-                        action-label="Choisir un abonnement" />
-
-                @else
-
-                    <x-empty-state
-                        title="Aucun abonnement expiré"
-                        text="Vous n'avez aucun ancien abonnement à afficher pour le moment." />
-
-                @endif
-
-            </div>
-
         @endif
 
+    @else
+
+        <div class="msub-empty">
+            @if ($status === 'active')
+                <x-empty-state
+                    title="Aucun abonnement actif"
+                    text="Vous n'avez actuellement aucun abonnement actif. Découvrez nos formules pour profiter des services Olten."
+                    :action-url="route('subscriptions.index')"
+                    action-label="Choisir un abonnement" />
+            @else
+                <x-empty-state
+                    title="Aucun abonnement expiré"
+                    text="Vous n'avez aucun ancien abonnement à afficher pour le moment." />
+            @endif
+        </div>
+
+    @endif
+        </div>
     </section>
 
 </div>
-
 @endsection

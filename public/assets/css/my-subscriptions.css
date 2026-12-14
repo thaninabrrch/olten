@@ -1,0 +1,224 @@
+/*
+ | Mes abonnements (pages/subscriptions/my) — prefixe msub-
+ | En-tete, fil d'ariane et bouton orange viennent des classes sp- de
+ | l'espace membre ; tout le reste est propre a la page.
+ */
+
+.msub {
+    --msub-line: var(--color-divider, #ece7e1);
+    --msub-muted: #8a8178;
+    --msub-text: #1f1a15;
+    --msub-accent: var(--color-primary, #ff3c00);
+    --msub-accent-soft: rgba(255, 60, 0, .1);
+}
+
+/* ---- Contenu du panneau (onglets : classes sp- partagees) ---- */
+.msub-body { padding: 22px; }
+
+/* ---- Grille de cartes ---- */
+.msub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 20px;
+}
+
+.msub-card {
+    /* Couleur de la formule, posee par is-free / is-standard / ... */
+    --tone: #2563eb;
+    --tone-soft: #e8effd;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 22px;
+    border: 1px solid var(--msub-line);
+    border-radius: 18px;
+    background: #fff;
+    overflow: hidden;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+/* Liseré de couleur en haut de la carte */
+.msub-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: var(--tone);
+}
+
+.msub-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px rgba(31, 26, 21, .08);
+}
+
+.msub-card.is-free     { --tone: #64748b; --tone-soft: #eef1f5; }
+.msub-card.is-standard { --tone: #2563eb; --tone-soft: #e8effd; }
+.msub-card.is-premium  { --tone: #ff3c00; --tone-soft: #fff0e9; }
+.msub-card.is-vip      { --tone: #b7791f; --tone-soft: #fbf3e2; }
+
+.msub-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.msub-plan-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--tone-soft);
+    color: var(--tone);
+    font-size: 18px;
+}
+
+.msub-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.msub-status.is-on   { background: #e6f6ee; color: #14794a; }
+.msub-status.is-soon { background: #fef0c7; color: #b54708; }
+.msub-status.is-off  { background: #f1f1f1; color: #6b6b6b; }
+
+.msub-name {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--msub-text);
+}
+
+.msub-price {
+    margin: 4px 0 18px;
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    color: var(--msub-text);
+}
+
+.msub-price small {
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--msub-muted);
+    letter-spacing: 0;
+}
+
+/* ---- Periode ---- */
+.msub-period {
+    padding: 14px;
+    border-radius: 14px;
+    background: #faf8f6;
+}
+
+.msub-period-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--msub-text);
+}
+
+.msub-period-head span:last-child { color: var(--msub-muted); font-weight: 600; }
+
+.msub-progress {
+    height: 6px;
+    border-radius: 999px;
+    background: #ebe6e0;
+    overflow: hidden;
+}
+
+.msub-progress span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--tone);
+}
+
+.msub-dates {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 14px 0 0;
+}
+
+.msub-dates dt {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--msub-muted);
+}
+
+.msub-dates dt i { margin-right: 4px; }
+
+.msub-dates dd {
+    margin: 2px 0 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--msub-text);
+}
+
+/* ---- Pied ---- */
+.msub-card-foot { margin-top: auto; padding-top: 16px; }
+
+.msub-valid {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #14794a;
+}
+
+.msub-renew {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    padding: 11px 16px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--msub-accent);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(255, 60, 0, .22);
+    transition: filter .2s ease, transform .15s ease;
+}
+
+.msub-renew:hover { filter: brightness(1.05); transform: translateY(-1px); }
+
+/* Formule expiree : en retrait, sauf le bouton pour la renouveler */
+.msub-card.is-expired { background: #fcfbfa; }
+.msub-card.is-expired::before { background: #d6d0c9; }
+.msub-card.is-expired .msub-plan-icon { background: #f1eeea; color: #9a928a; }
+.msub-card.is-expired .msub-progress span { background: #cfc8c0; }
+.msub-card.is-expired .msub-price { color: #6b625a; }
+
+.msub-pagination { margin-top: 26px; }
+
+.msub-empty { padding: 20px 0; }
+
+/* ---- Responsive ---- */
+@media (max-width: 575.98px) {
+    .msub .sp-head { flex-direction: column; align-items: stretch; gap: 14px; }
+    .msub .sp-btn-primary { justify-content: center; }
+    .msub-body { padding: 16px; }
+    .msub-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .msub-card, .msub-renew { transition: none; }
+    .msub-card:hover { transform: none; }
+}

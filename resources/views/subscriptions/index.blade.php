@@ -64,9 +64,19 @@
                     // affichees sur cette page.
                     $accroche = trim(strtok((string) $subscription->description, "\r\n"));
                     $gratuit = (float) $subscription->price <= 0;
+
+                    // Habillage par formule : meme code couleur et memes icones
+                    // que « Mes abonnements » (pages/subscriptions/my).
+                    [$tone, $icon] = [
+                        'free'     => ['is-free',     'fa-solid fa-seedling'],
+                        'standard' => ['is-standard', 'fa-solid fa-star'],
+                        'premium'  => ['is-premium',  'fa-solid fa-gem'],
+                        'vip'      => ['is-vip',      'fa-solid fa-crown'],
+                    ][$subscription->slug] ?? ['is-standard', 'fa-solid fa-id-card'];
+                    $isVip = $subscription->slug === 'vip';
                 @endphp
 
-                <article class="olten-plan @if($isFeatured) is-featured @endif">
+                <article class="olten-plan {{ $tone }} @if($isFeatured) is-featured @endif">
 
                     @if($isFeatured)
                         <span class="olten-plan-flag">
@@ -74,6 +84,15 @@
                             Le plus populaire
                         </span>
                     @endif
+
+                    @if($isVip)
+                        <span class="olten-plan-flag is-vip">
+                            <i class="fas fa-crown" aria-hidden="true"></i>
+                            Accès complet
+                        </span>
+                    @endif
+
+                    <span class="olten-plan-icon" aria-hidden="true"><i class="{{ $icon }}"></i></span>
 
                     <div class="olten-plan-head">
                         <h2 class="olten-plan-name">{{ $subscription->name }}</h2>
@@ -96,7 +115,8 @@
                         @csrf
 
                         <button type="submit"
-                                class="olten-plan-btn @unless($isFeatured) is-ghost @endunless"  data-auth-required>
+                                class="olten-plan-btn @unless($isFeatured || $isVip) is-ghost @endunless" data-auth-required>
+                            @if($isVip)<i class="fas fa-crown" aria-hidden="true"></i>@endif
                             Choisir {{ $subscription->name }}
                         </button>
                     </form>
