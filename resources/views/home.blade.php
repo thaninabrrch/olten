@@ -65,7 +65,7 @@
                 Vous avez un abonnement actif.
                 <a href="{{ route('subscriptions.my') }}">Consulter mes abonnements <i class="fa-solid fa-arrow-right"></i></a>
             @else
-                Vous êtes un professionnel ?
+                Envie d'en profiter plus ?
                 <a href="{{ route('subscriptions.index') }}">Voir les abonnements <i class="fa-solid fa-arrow-right"></i></a>
             @endif
         </p>

@@ -216,8 +216,7 @@
                 <a href="{{ $abonne ? route('subscriptions.my') : route('subscriptions.index') }}" class="sidebar-pro">
                     <span class="sidebar-pro-icon"><i class="fa-solid fa-briefcase"></i></span>
                     <span class="sidebar-pro-text">
-                        <small>{{ $abonne ? 'Vous avez un abonnement actif' : 'Vous êtes un professionnel ?' }}</small>
-                        <strong>{{ $abonne ? 'Mes abonnements' : 'Voir les abonnements' }} <i class="fa-solid fa-arrow-right"></i></strong>
+<small>{{ $abonne ? 'Vous avez un abonnement actif' : 'Envie d’en profiter plus ?' }}</small>                        <strong>{{ $abonne ? 'Mes abonnements' : 'Voir les abonnements' }} <i class="fa-solid fa-arrow-right"></i></strong>
                     </span>
                 </a>
             </div>
